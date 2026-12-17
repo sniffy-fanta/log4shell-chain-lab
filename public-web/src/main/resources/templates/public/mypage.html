@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마이페이지 | 사내업무포털</title>
+
+    <!-- Bootstrap CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 공통 CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div th:replace="fragments/header :: header"></div>
+
+<!-- 메인 영역 -->
+<main>
+    <!-- 마이페이지 -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+
+                    <div class="mb-4">
+                        <h1 class="h3 fw-bold mb-2">마이페이지</h1>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5">
+
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center me-3"
+                                     style="width: 64px; height: 64px; font-size: 2.5rem; flex-shrink: 0;">
+                                <span style="display: block; line-height: 1; transform: translateY(-4px);"
+                                      th:text="${user != null ? #strings.substring(user.username, 0, 1) : 'U'}"></span>
+                                </div>
+
+                                <div>
+                                    <h2 class="h5 fw-bold mb-1" th:text="${user.username}"></h2>
+                                    <p class="text-muted small mb-0">일반 회원</p>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <div class="row gy-3">
+                                <div class="col-md-4">
+                                    <div class="text-muted small">아이디</div>
+                                    <div class="fw-semibold small" th:text="${user.username}"></div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="text-muted small">이메일</div>
+                                    <div class="fw-semibold small" th:text="${user.email}"></div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="text-muted small">가입일</div>
+                                    <div class="fw-semibold small" th:text="${#temporals.format(user.createdAt, 'yyyy년 MM월 dd일 HH:mm')}"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="text-muted small">주소</div>
+                                    <div class="fw-semibold small" th:text="${user.address ?: '등록된 주소 없음'}"></div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-5">
+                                <a href="/" class="btn btn-sm btn-outline-secondary">메인으로</a>
+
+                                <div class="d-flex gap-2">
+                                    <a th:href="@{/mypage/edit}" class="btn btn-sm btn-primary">회원정보 수정</a>
+
+                                    <form th:action="@{/mypage/leave}" method="post"
+                                          onsubmit="return confirm('정말 회원탈퇴를 진행하시겠습니까?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">회원탈퇴</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- 푸터 -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<script th:if="${message}" th:inline="javascript">alert([[${message}]]);</script>
+<script th:if="${error}" th:inline="javascript">alert([[${error}]]);</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

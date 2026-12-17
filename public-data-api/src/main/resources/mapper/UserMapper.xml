@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.team_b.portal.mapper.UserMapper">
+
+    <insert id="insertUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (username, password, email, address)
+        VALUES (#{username}, #{password}, #{email}, #{address})
+    </insert>
+
+    <select id="findByUsername" resultType="com.team_b.portal.domain.User">
+        SELECT id, username, password, email, address, created_at as createdAt
+        FROM users
+        WHERE username = #{username}
+    </select>
+
+    <update id="updateUser">
+        UPDATE users
+        SET password = #{password}, email = #{email}, address = #{address}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteUser">
+        <!-- DELETE FROM users
+        WHERE username = #{username} -->
+        DELETE FROM users WHERE id = #{id}
+    </delete>
+
+    <select id="findByUsernameAndEmail" resultType="com.team_b.portal.domain.User">
+        SELECT * FROM users
+        WHERE username = #{username} AND email = #{email}
+    </select>
+
+</mapper>

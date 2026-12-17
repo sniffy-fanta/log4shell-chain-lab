@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.team_b.portal.mapper.PostMapper">
+
+    <select id="findByPostList" resultType="com.team_b.portal.domain.Post">
+        SELECT
+        id,
+        title,
+        author_id AS authorId,
+        created_at AS createdAt,
+        original_filename AS originalFilename,
+        stored_filename AS storedFilename
+        FROM posts
+
+        <where>
+            <if test="keyword != null and keyword != ''">
+                <choose>
+                    <when test="searchType == 'title'">
+                        title LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+
+                    <when test="searchType == 'content'">
+                        content LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+
+                    <when test="searchType == 'authorId'">
+                        author_id LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+
+                    <otherwise>
+                        (
+                        title LIKE CONCAT('%', #{keyword}, '%')
+                        OR content LIKE CONCAT('%', #{keyword}, '%')
+                        OR author_id LIKE CONCAT('%', #{keyword}, '%')
+                        )
+                    </otherwise>
+                </choose>
+            </if>
+
+            <if test="startDate != null and startDate != ''">
+                AND created_at <![CDATA[>=]]> #{startDate}
+            </if>
+
+            <if test="endDate != null and endDate != ''">
+                AND created_at <![CDATA[<]]> DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+            </if>
+        </where>
+
+        ORDER BY id DESC
+        LIMIT #{sizePlusOne}
+        OFFSET #{offset}
+    </select>
+
+    <select id="findByPost" resultType="com.team_b.portal.domain.Post">
+        SELECT
+        id,
+        title,
+        content,
+        author_id AS authorId,
+        original_filename AS originalFilename,
+        stored_filename AS storedFilename,
+        created_at AS createdAt
+        FROM posts
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insertPost"
+            parameterType="com.team_b.portal.domain.Post"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO posts (
+        title,
+        content,
+        author_id,
+        original_filename,
+        stored_filename,
+        created_at
+        )
+        VALUES (
+        #{title},
+        #{content},
+        #{authorId},
+        #{originalFilename},
+        #{storedFilename},
+        NOW()
+        )
+    </insert>
+
+    <update id="updatePost" parameterType="com.team_b.portal.domain.Post">
+        UPDATE posts
+        <set>
+            title = #{title},
+            content = #{content},
+            original_filename = #{originalFilename},
+            stored_filename = #{storedFilename}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deletePost">
+        DELETE FROM posts
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,9 @@
+allprojects {
+    group = 'com.team_b'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+subprojects { ext['log4j2.version'] = '2.26.1' }

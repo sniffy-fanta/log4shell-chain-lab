@@ -1,0 +1,78 @@
+name: chain_local
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME}-app:local
+  pull_policy: never
+  healthcheck:
+    test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/$$SERVER_PORT'"]
+    interval: 5s
+    timeout: 4s
+    retries: 24
+x-db: &db
+  DB_URL: jdbc:mysql://db:3306/projectdb?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+services:
+  db:
+    image: mysql:8.0
+    entrypoint: ["bash", "/local/start.sh"]
+    environment:
+      MYSQL_DATABASE: projectdb
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD_FILE: /var/lib/local/root
+    networks: [db-network]
+    volumes:
+      - mysql:/var/lib/mysql
+      - private:/var/lib/local
+      - api-login:/local/api
+      - admin-login:/local/admin
+      - ./database/start.sh:/local/start.sh:ro
+      - ./database/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/03-grants.sh:/docker-entrypoint-initdb.d/03-grants.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qx mysqld /proc/1/comm && MYSQL_PWD=$$(cat /var/lib/local/root) mysql --protocol=socket -uroot projectdb -e 'SELECT 1 FROM posts LIMIT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  public-data-api:
+    <<: *app
+    build: .
+    environment:
+      <<: *db
+      MODULE: public-data-api
+      SERVER_PORT: 8081
+      DB_USERNAME: public_app
+    volumes: ["api-login:/run/local:ro"]
+    networks: [private-network, db-network]
+    depends_on:
+      db: {condition: service_healthy}
+  admin-web:
+    <<: *app
+    environment:
+      <<: *db
+      MODULE: admin-web
+      SERVER_PORT: 18080
+      DB_USERNAME: admin_app
+    volumes: ["admin-login:/run/local:ro"]
+    networks: [private-network, db-network]
+    depends_on:
+      db: {condition: service_healthy}
+  public-web:
+    <<: *app
+    environment:
+      MODULE: public-web
+      SERVER_PORT: 9000
+      PUBLIC_DATA_API_BASE_URL: http://public-data-api:8081
+    volumes: ["uploads:/app/uploads"]
+    ports: ["127.0.0.1:9000:9000"]
+    networks: [public-network, private-network]
+    depends_on:
+      public-data-api: {condition: service_healthy}
+networks:
+  public-network: {}
+  private-network: {internal: true}
+  db-network: {internal: true}
+volumes:
+  mysql:
+  uploads:
+  private:
+  api-login:
+  admin-login:

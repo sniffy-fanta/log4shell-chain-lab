@@ -1,0 +1,9 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'Project_Team_B_split'
+include 'public-web', 'public-data-api', 'admin-web'

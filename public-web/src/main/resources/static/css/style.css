@@ -1,0 +1,76 @@
+/* footer 공통 CSS */
+html,
+body {
+    height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+footer {
+    margin-top: auto;
+}
+
+
+/* 로그인 페이지 */
+.login-section {
+    background-color: #f8fafc;
+}
+
+.min-vh-login {
+    min-height: calc(100vh - 210px);
+}
+
+.login-card {
+    border-radius: 18px;
+}
+
+.login-card .form-control {
+    border-radius: 10px;
+}
+
+.login-form .form-control {
+    font-size: 0.8rem;
+}
+
+.login-card .btn {
+    border-radius: 10px;
+}
+
+.login-card .form-control:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+
+/* 회원가입 페이지*/
+.signup-form .form-control {
+    font-size: 0.8rem;
+}
+
+
+/* 회원정보 수정 페이지 */
+.mypage-edit-form .form-label {
+    font-size: 0.85rem;
+}
+
+.mypage-edit-form .form-control {
+    font-size: 0.75rem;
+}
+
+.mypage-edit-form .form-text {
+    font-size: 0.7rem;
+    color: #8a8f98;
+    margin-top: 0.35rem;
+    padding-left: 0.75rem;
+}
+
+.mypage-edit-form .form-control::placeholder {
+    color: #8a8f98;
+}

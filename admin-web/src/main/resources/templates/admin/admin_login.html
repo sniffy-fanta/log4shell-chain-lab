@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 로그인</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        :root {
+            --primary-color: #4EA685;
+            --secondary-color: #57B894;
+            --black: #000000;
+            --white: #ffffff;
+            --gray: #efefef;
+            --gray-2: #757575;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght=200;300;400;500;600&display=swap');
+
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0; padding: 0; box-sizing: border-box;
+        }
+        body {
+            height: 100vh; overflow: hidden; background-color: var(--white);
+        }
+        .split-container {
+            display: flex; height: 100vh; width: 100vw;
+        }
+
+        .bg-side {
+            flex: 1;
+            background-image: linear-gradient(-45deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--white); padding: 2rem;
+        }
+        .bg-side h2 {
+            font-size: 3.5rem; font-weight: 800;
+        }
+
+        .form-side {
+            flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem;
+        }
+        .form-wrapper {
+            width: 100%; max-width: 25rem;
+        }
+        .form-card {
+            padding: 2rem; background-color: var(--white); border-radius: 1.5rem; width: 100%;
+            box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px;
+        }
+        .form-card h2 {
+            font-size: 2rem; margin-bottom: 1.5rem; font-weight: 600;
+        }
+        .input-group {
+            position: relative; width: 100%; margin: 1rem 0;
+        }
+        .input-group i {
+            position: absolute; top: 50%; left: 1rem; transform: translateY(-50%);
+            font-size: 1.4rem; color: var(--gray-2);
+        }
+        .input-group input {
+            width: 100%; padding: 1rem 3rem; font-size: 1rem; background-color: var(--gray);
+            border-radius: .5rem; border: 0.125rem solid var(--white); outline: none; transition: 0.3s;
+        }
+        .input-group input:focus {
+            border: 0.125rem solid var(--primary-color); background-color: var(--white);
+        }
+        .form-card button {
+            cursor: pointer; width: 100%; padding: .8rem 0; border-radius: .5rem; border: none;
+            background-color: var(--primary-color); color: var(--white); font-size: 1.1rem; font-weight: 600; transition: 0.3s;
+        }
+        .form-card button:hover {
+            background-color: var(--secondary-color);
+        }
+        .form-card p {
+            margin-top: 1.5rem; font-size: .8rem; color: var(--gray-2); text-align: center;
+        }
+        .pointer {
+            cursor: pointer; color: var(--primary-color); text-decoration: none; font-weight: bold; margin-left: 0.3rem;
+        }
+        .pointer:hover { text-decoration: underline; }
+
+        .error-msg {
+            color: #d9534f; background-color: #f2dede; border: 1px solid #ebccd1;
+            padding: 10px; border-radius: 0.5rem; margin-bottom: 15px; font-size: 0.85rem; font-weight: bold; text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+<div class="split-container">
+    <div class="bg-side">
+        <h2>Welcome</h2>
+    </div>
+    <div class="form-side">
+        <div class="form-wrapper">
+            <div class="form-card">
+                <h2>Login</h2>
+                <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+
+                <!--초기 관리자 아이디 admin-->
+                <form th:action="@{/admin/login}" method="post">
+                    <div class="input-group">
+                        <i class='bx bxs-user'></i>
+                        <input type="text" id="username" name="username" placeholder="Username" required>
+                    </div>
+                    <div class="input-group">
+                        <i class='bx bxs-lock-alt'></i>
+                        <input type="password" id="password" name="password" placeholder="Password" required>
+                    </div>
+                    <button type="submit">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

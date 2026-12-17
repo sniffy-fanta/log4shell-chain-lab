@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비밀번호 찾기 | 사내업무포털</title>
+
+    <!-- Bootstrap CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 공통 CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div th:replace="fragments/header :: header"></div>
+
+<!-- 비밀번호 찾기 영역 -->
+<section class="login-section py-5">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-login">
+            <div class="col-lg-5 col-md-7">
+                <div class="card border-0 shadow-sm login-card">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <h1 class="h3 fw-bold mb-2">비밀번호 찾기</h1>
+                        </div>
+
+                        <!-- 임시 비밀번호 발급 전 -->
+                        <form class="login-form" th:if="${tempPassword == null}" th:action="@{/reset_pw}" method="post">
+                            <div class="mb-3">
+                                <label for="username" class="form-label fw-semibold">아이디</label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="username"
+                                       name="username"
+                                       placeholder="아이디를 입력하세요"
+                                       required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="email" class="form-label fw-semibold">이메일</label>
+                                <input type="email"
+                                       class="form-control"
+                                       id="email"
+                                       name="email"
+                                       placeholder="이메일을 입력하세요"
+                                       required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                임시 비밀번호 발급받기
+                            </button>
+                        </form>
+
+                        <!-- 임시 비밀번호 발급 후 -->
+                        <div th:if="${tempPassword != null}" class="text-center">
+                            <p class="text-muted small mb-2">발급된 임시 비밀번호</p>
+
+                            <div class="border rounded bg-light py-3 mb-4">
+                                <strong class="fs-4 text-danger" th:text="${tempPassword}"></strong>
+                            </div>
+
+                            <a th:href="@{/login}" class="btn btn-primary w-100">
+                                로그인 페이지로 이동
+                            </a>
+                        </div>
+
+                        <div class="text-center mt-4" th:if="${tempPassword == null}">
+                            <span class="text-muted small">로그인 화면으로 돌아가시겠습니까?</span>
+                            <a th:href="@{/login}" class="text-decoration-none small fw-semibold ms-1">로그인</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 푸터 -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<script th:inline="javascript">
+    window.addEventListener('load', function () {
+        const error = /*[[${error}]]*/ null;
+        const message = /*[[${message}]]*/ null;
+
+        setTimeout(function () {
+            if (error) {
+                alert(error);
+            }
+
+            if (message) {
+                alert(message);
+            }
+        }, 200);
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

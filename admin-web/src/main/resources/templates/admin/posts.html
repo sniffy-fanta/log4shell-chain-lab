@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시글 관리</title>
+
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+    <style>
+        :root {
+            --primary-color: #4EA685;
+            --secondary-color: #57B894;
+            --black: #000000;
+            --white: #ffffff;
+            --gray: #efefef;
+            --gray-2: #757575;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background-color: var(--white);
+        }
+
+        .split-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .bg-side {
+            flex: 1;
+            background-image: linear-gradient(-45deg,
+            var(--primary-color) 0%,
+            var(--secondary-color) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .bg-side h2 {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .form-side {
+            flex: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 1100px;
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: rgba(0,0,0,.15) 0px 5px 15px;
+        }
+
+        .welcome-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .welcome-text span {
+            color: var(--primary-color);
+        }
+
+        .menu-links {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            align-items: center;
+        }
+
+        .search-select,
+        .search-input,
+        .search-date {
+            height: 40px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            outline: none;
+            background-color: white;
+        }
+
+        .search-select {
+            width: 130px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .search-date {
+            width: 150px;
+        }
+
+        .search-button {
+            width: 110px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            opacity: 0.85;
+        }
+
+        .sort-options {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.2rem;
+            font-size: 14px;
+        }
+
+        .sort-options strong {
+            color: var(--black);
+        }
+
+        .sort-options a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .sort-options a:hover {
+            background-color: rgba(78, 166, 133, 0.1);
+        }
+
+        .sort-options a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .table-wrapper {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        tbody tr:hover {
+            background: #f8f8f8;
+        }
+
+        .empty-row {
+            color: var(--gray-2);
+            padding: 30px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .pagination a {
+            padding: 8px 16px;
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .pagination a:hover {
+            opacity: 0.8;
+        }
+
+        .pagination span {
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="split-container">
+
+    <div class="bg-side">
+        <h2>Post Management</h2>
+    </div>
+
+    <div class="form-side">
+        <div class="form-card">
+
+            <p class="welcome-text">
+                <span>게시글</span> 목록
+            </p>
+
+            <div class="menu-links">
+                <a href="/admin/dashboard" class="btn-link">대시보드</a>
+                <a href="/admin/user-list" class="btn-link">회원 관리</a>
+                <a href="/admin/logout" class="btn-link">로그아웃</a>
+            </div>
+
+            <!-- 검색 영역 -->
+            <form action="/admin/post-list" method="get" class="search-form">
+                <input type="hidden" name="page" value="0">
+
+                <!-- 현재 정렬 조건 유지 -->
+                <input type="hidden"
+                       name="orderBy"
+                       th:value="${orderBy != null ? orderBy : 'id DESC'}">
+
+                <select name="searchType" class="search-select">
+                    <option value="all"
+                            th:selected="${searchType == null or searchType == 'all'}">
+                        전체
+                    </option>
+                    <option value="title"
+                            th:selected="${searchType == 'title'}">
+                        제목
+                    </option>
+                    <option value="content"
+                            th:selected="${searchType == 'content'}">
+                        내용
+                    </option>
+                    <option value="authorId"
+                            th:selected="${searchType == 'authorId'}">
+                        작성자
+                    </option>
+                </select>
+
+                <input type="text"
+                       name="keyword"
+                       class="search-input"
+                       placeholder="검색어 입력"
+                       th:value="${keyword}">
+
+                <input type="date"
+                       name="startDate"
+                       class="search-date"
+                       th:value="${startDate}">
+
+                <input type="date"
+                       name="endDate"
+                       class="search-date"
+                       th:value="${endDate}">
+
+                <button type="submit" class="search-button">검색</button>
+            </form>
+
+            <!-- 정렬 영역 -->
+            <div class="sort-options">
+
+                <a th:href="@{/admin/post-list(page=0,
+                                                orderBy='id',
+                                                searchType=${searchType},
+                                                keyword=${keyword},
+                                                startDate=${startDate},
+                                                endDate=${endDate})}"
+                   th:classappend="${orderBy == 'id'} ? 'active'">
+                    ID 순
+                </a>
+
+                <a th:href="@{/admin/post-list(page=0,
+                                                orderBy='title',
+                                                searchType=${searchType},
+                                                keyword=${keyword},
+                                                startDate=${startDate},
+                                                endDate=${endDate})}"
+                   th:classappend="${orderBy == 'title'} ? 'active'">
+                    제목 순
+                </a>
+
+                <a th:href="@{/admin/post-list(page=0,
+                                                orderBy='created_at',
+                                                searchType=${searchType},
+                                                keyword=${keyword},
+                                                startDate=${startDate},
+                                                endDate=${endDate})}"
+                   th:classappend="${orderBy == 'created_at'} ? 'active'">
+                    오래된순
+                </a>
+
+                <a th:href="@{/admin/post-list(page=0,
+                                                orderBy='id DESC',
+                                                searchType=${searchType},
+                                                keyword=${keyword},
+                                                startDate=${startDate},
+                                                endDate=${endDate})}"
+                   th:classappend="${orderBy == 'id DESC' or orderBy == null} ? 'active'">
+                    최신순
+                </a>
+            </div>
+
+            <!-- 게시글 테이블 -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>제목</th>
+                        <th>작성자 ID</th>
+                        <th>작성일</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="post : ${postList.content}">
+                        <td th:text="${post.id}"></td>
+                        <td th:text="${post.title}"></td>
+                        <td th:text="${post.authorId}"></td>
+                        <td th:text="${#temporals.format(post.createdAt,'yyyy-MM-dd HH:mm')}"></td>
+                    </tr>
+
+                    <tr th:if="${postList == null or #lists.isEmpty(postList.content)}">
+                        <td colspan="4" class="empty-row">
+                            게시글이 없습니다.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 페이지네이션 -->
+            <div class="pagination">
+                <a th:if="${postList.page > 0}"
+                   th:href="@{/admin/post-list(page=${postList.page - 1},
+                                               orderBy=${orderBy},
+                                               searchType=${searchType},
+                                               keyword=${keyword},
+                                               startDate=${startDate},
+                                               endDate=${endDate})}">
+                    이전
+                </a>
+
+                <span th:text="${postList.page + 1}"></span>
+
+                <a th:if="${postList.hasNext}"
+                   th:href="@{/admin/post-list(page=${postList.page + 1},
+                                               orderBy=${orderBy},
+                                               searchType=${searchType},
+                                               keyword=${keyword},
+                                               startDate=${startDate},
+                                               endDate=${endDate})}">
+                    다음
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

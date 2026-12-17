@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm" th:fragment="header">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-primary" href="/">사내업무포털</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav mx-auto gap-3">
+                <li class="nav-item"><a class="nav-link" href="/">홈</a></li>
+                <li class="nav-item"><a class="nav-link" href="/board">게시판</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">자료실</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">업무신청</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">FAQ</a></li>
+            </ul>
+
+            <!-- 로그인하지 않은 상태 -->
+            <div class="d-flex gap-2" th:if="${session.user == null}">
+                <a th:href="@{/login}" class="btn btn-primary">로그인</a>
+            </div>
+
+            <!-- 로그인한 상태 -->
+            <div class="dropdown" th:if="${session.user != null}">
+                <button class="btn btn-outline-primary dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        th:text="${session.user.username}">
+                    사용자
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item small" th:href="@{/mypage}">마이페이지</a>
+                    </li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="dropdown-item small">로그아웃</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>
