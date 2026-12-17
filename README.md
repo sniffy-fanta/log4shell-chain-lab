@@ -1,53 +1,67 @@
 # Log4Shell Chain Lab
 
-2026년 B팀의 [AWS 프로젝트](https://github.com/TeamB-ExploitChain/Project_Team_B)를 개인 PC에서 실행하도록 옮긴 버전입니다. Spring Boot 웹에서 가입하고 로그인하면 내부 API와 MySQL을 거쳐 게시판을 이용할 수 있습니다. Log4j2는 2.26.1로 업데이트했습니다. 과거의 Log4Shell 실습은 포함하지 않습니다.
+A Docker-based black-box penetration testing CTF focused on Log4Shell and vulnerability chaining.
 
-> **로컬 학습 전용** · 기존 일반 회원 인증은 비밀번호를 평문으로 저장합니다. 가상의 이메일과 일회용 비밀번호만 사용하세요. 인터넷에 공개하거나 운영 데이터에 연결하지 마세요.
+이 실습 환경은 개인 PC에서만 실행하세요. 인터넷이나 공용 네트워크에 노출하지 마세요.
 
-## 시작
+## 구성
 
-Docker Engine과 Compose v2 또는 Docker Desktop의 Linux 컨테이너 모드가 필요합니다. 첫 빌드는 인터넷에서 Java 17 이미지, Gradle과 의존성, MySQL 8.0을 받습니다.
+```mermaid
+flowchart LR
+    P[Player] -->|9000| W[Public Web]
+    W --> A[Data API]
+    A --> D[(MySQL)]
+    M[Admin Web] --> D
+```
 
-~~~bash
+- 호스트에 포트를 공개하는 서비스는 Public Web 하나입니다.
+- Data API, Admin Web, MySQL은 Docker 내부 네트워크에만 연결됩니다.
+- Public Web은 Data API를 통해 데이터를 요청합니다. Data API와 Admin Web은 서로 다른 계정으로 같은 MySQL에 접속합니다.
+- DB 비밀번호는 저장소에 포함하지 않고 첫 실행 시 무작위로 생성해 Docker 볼륨에 저장합니다.
+
+## 요구 사항
+
+- Docker Engine 또는 Docker Desktop의 Linux 컨테이너 모드
+- Docker Compose v2
+- 사용 가능한 로컬 포트 `9000`
+
+최초 빌드 시 이미지와 의존성을 내려받으려면 인터넷 연결이 필요합니다. Java와 MySQL은 별도로 설치할 필요가 없습니다.
+
+## 실행
+
+```bash
 git clone https://github.com/sniffy-fanta/log4shell-chain-lab.git
 cd log4shell-chain-lab
 docker compose up -d --build
-docker compose ps
-~~~
+```
 
-네 서비스가 healthy가 되면 [홈](http://127.0.0.1:9000/)에서 [회원가입](http://127.0.0.1:9000/signup) 후 로그인합니다. [게시판](http://127.0.0.1:9000/board)에는 예시 글 세 개가 있습니다. 최초 실행 시 DB 초기화와 서버 시작에 시간이 걸립니다. 연결되지 않으면 포트 9000 사용 여부와 `docker compose logs --tail=80`을 확인하세요.
+첫 실행은 빌드와 DB 초기화에 시간이 걸릴 수 있습니다. `docker compose ps`에서 네 서비스가 모두 `healthy` 상태가 되면 브라우저에서 아래 주소를 엽니다.
 
-## 서비스 구성
+```text
+http://127.0.0.1:9000
+```
 
-~~~mermaid
-flowchart LR
-  B[127.0.0.1] -->|9000| W[public-web]
-  W -->|8081| A[public-data-api]
-  A -->|public_app| D[(MySQL projectdb)]
-  M[admin-web 18080] -->|admin_app| D
-~~~
+실습을 종료할 때는 다음 명령을 사용합니다. 데이터베이스와 첨부파일은 그대로 유지됩니다.
 
-| Docker 네트워크 | 연결된 서비스 |
-|---|---|
-| public-network | public-web |
-| private-network · internal | public-web, public-data-api, admin-web |
-| db-network · internal | public-data-api, admin-web, db |
-
-공개 웹에만 호스트 포트를 연결합니다. 웹에는 DB 접속 정보가 없으며 API는 users와 posts에만 읽기·쓰기 권한이 있습니다. 관리자 계정은 admin_users, users, posts만 조회합니다. 같은 네트워크의 컨테이너끼리는 양방향 통신이 가능하며 AWS 보안 그룹의 개별 규칙까지 구현하지는 않습니다.
-
-[기존 AWS 구성](docs/aws-baseline.md) · [네트워크 구축기](https://sniffy-fanta.tistory.com/136) · [서버 구축기](https://sniffy-fanta.tistory.com/138)
-
-## 확인과 종료
-
-Bash, curl, OpenSSL이 있는 환경에서 `bash verify.sh`로 내부 관리자 로그인, 포트 분리, 웹 가입과 로그인, 예시 글 조회, 첨부파일 전송 및 게시글 CRUD를 확인합니다. 테스트는 임시 회원과 글을 만들며 성공 시 삭제합니다. 실패하면 테스트 데이터가 남을 수 있습니다. 관리자 웹은 호스트에 열리지 않습니다. 최초 DB 초기화 시 local_admin 비밀번호와 서비스별 인증 정보가 자동 생성됩니다.
-
-~~~bash
+```bash
 docker compose down
+```
+
+처음 상태로 돌아가려면 아래 명령을 실행합니다. **이 프로젝트의 DB, 첨부파일, 자동 생성된 인증 정보가 모두 삭제됩니다.**
+
+```bash
+docker compose down -v
 docker compose up -d --build
-~~~
+```
 
-위 명령은 컨테이너를 교체하고 DB와 첨부파일을 유지합니다. DB와 자격 증명 볼륨은 함께 보관하세요. **모든 로컬 실습 데이터를 지우고 처음부터 시작할 때만** `docker compose down -v`를 사용하세요.
+## 안전 주의사항
 
-## 구현
+- 기본 바인딩은 `127.0.0.1:9000`입니다. `0.0.0.0`으로 변경하지 마세요.
+- 일반 회원 비밀번호는 평문으로 저장됩니다. 실제 개인정보나 다른 서비스에서 쓰는 비밀번호를 입력하지 마세요.
+- 실습 대상은 이 Compose 프로젝트에서 생성한 컨테이너로 한정하세요.
 
-기존 Gradle 멀티 모듈과 Spring Boot 2.7.18을 사용합니다. 공통 Dockerfile에서 세 JAR을 빌드하고 각 서비스가 해당 모듈을 실행합니다. 관리자 고정 키를 환경변수로 분리하고 관리자 로그인 시 비밀번호 일치 조건과 게시판 정렬 허용 목록을 적용했습니다. 원본 AWS 키, 운영 DB 덤프, 백업과 기존 배포 파일은 포함하지 않습니다.
+## 비밀번호와 암호화 키
+
+처음 실행할 때 MySQL 접속용 비밀번호, 관리자 페이지 로그인용 비밀번호, 관리자 웹의 암호화 키를 각각 생성합니다. 별도로 설정할 필요는 없습니다.
+
+같은 Docker 볼륨을 사용하면 컨테이너를 다시 시작하거나 이미지를 재빌드해도 기존 값을 유지합니다. `docker compose down -v`로 볼륨까지 삭제하면 다음 실행 시 새 값을 생성합니다.
