@@ -1,6 +1,6 @@
 # Log4Shell Chain Lab
 
-A Docker-based black-box penetration testing CTF focused on Log4Shell and vulnerability chaining.
+Log4Shell, network pivoting, authentication bypass, Blind SQL Injection을 한 흐름으로 연습하도록 설계한 웹 보안 CTF의 Docker 버전입니다.
 
 이 실습 환경은 개인 PC에서만 실행하세요. 인터넷이나 공용 네트워크에 노출하지 마세요.
 
