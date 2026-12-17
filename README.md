@@ -8,7 +8,7 @@ Log4Shell, network pivoting, authentication bypass, Blind SQL Injection을 한 �
 
 ```mermaid
 flowchart LR
-    P[Player] --> W["Public Web :9000"]
+    P[Player] --> W[Public Web]
     W --> A[Data API]
     A --> D[(MySQL)]
     M[Admin Web] --> D
